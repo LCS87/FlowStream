@@ -15,7 +15,11 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-flowstream} -d ${POSTGRES_DB:-flowstream}"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-flowstream} -d ${POSTGRES_DB:-flowstream}",
+        ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -71,7 +75,11 @@ services:
     volumes:
       - kafka_data:/var/lib/kafka/data
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1",
+        ]
       interval: 15s
       timeout: 10s
       retries: 10
@@ -83,9 +91,9 @@ services:
     volumes:
       - ./infra/otel/otel-collector-config.yaml:/etc/otelcol/config.yaml:ro
     ports:
-      - "4317:4317"   # OTLP gRPC
-      - "4318:4318"   # OTLP HTTP
-      - "8889:8889"   # Prometheus metrics exporter
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP
+      - "8889:8889" # Prometheus metrics exporter
 
   prometheus:
     image: prom/prometheus:v3.1.0
@@ -116,6 +124,48 @@ services:
       - "3000:3000"
     depends_on:
       - prometheus
+
+  # ---- Microsservicos (Fase 2) ----
+  # Build a partir da raiz do monorepo (contexto .) para aproveitar o pom agregador.
+
+  api-service:
+    build:
+      context: .
+      dockerfile: services/api-service/Dockerfile
+    container_name: flowstream-api-service
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-flowstream}
+      POSTGRES_USER: ${POSTGRES_USER:-flowstream}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local}
+      JWT_SECRET: ${JWT_SECRET}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway-service:
+    build:
+      context: .
+      dockerfile: services/gateway-service/Dockerfile
+    container_name: flowstream-gateway
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      JWT_SECRET: ${JWT_SECRET}
+      API_SERVICE_URI: http://api-service:8081
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8080:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      api-service:
+        condition: service_started
 
 volumes:
   postgres_data:

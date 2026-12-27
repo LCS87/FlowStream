@@ -1,0 +1,15 @@
+# api-service - build multi-stage (contexto = raiz do monorepo)
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /workspace
+COPY pom.xml .
+COPY services/gateway-service/pom.xml services/gateway-service/pom.xml
+COPY services/api-service/pom.xml services/api-service/pom.xml
+RUN mvn -q -pl services/api-service -am dependency:go-offline || true
+COPY services/api-service/src services/api-service/src
+RUN mvn -q -pl services/api-service -am package -DskipTests
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY --from=build /workspace/services/api-service/target/*.jar app.jar
+EXPOSE 8081
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

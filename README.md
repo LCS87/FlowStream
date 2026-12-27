@@ -4,7 +4,7 @@
 
 Recebe eventos e lotes de múltiplos sistemas, valida e transforma informações, identifica inconsistências, garante entrega confiável e expõe observabilidade completa de ponta a ponta.
 
-> **Status do projeto:** **Fase 0 (Fundação e Planejamento)** — arquitetura, contratos, ADRs, estratégia de testes e roadmap concluídos. Nenhum microsserviço implementado ainda; veja o [roadmap](docs/06-roadmap.md).
+> **Status do projeto:** **Fase 2 concluída** — `gateway-service` (Spring Cloud Gateway: JWT na borda, rate limit Redis, correlation-id) e `api-service` (RBAC, multi-tenant, fontes/integrações, auditoria, dashboards) implementados com testes de autorização/tenant verdes via MockMvc. Próximas fases: ingestão + Outbox/Kafka, processing/DLQ, frontend. Veja o [roadmap](docs/06-roadmap.md).
 
 ---
 
@@ -133,12 +133,19 @@ FlowStream/
 
 ## 🚀 Desenvolvimento Local
 
-> Infraestrutura local base disponível (Fase 0/1). Microsserviços e frontend entram nas fases 2–5.
-
 1. Copie `.env.example` para `.env` e ajuste os segredos locais.
 2. Suba a infraestrutura: `docker compose up -d` (PostgreSQL, MongoDB, Redis, Kafka KRaft, OTel Collector, Prometheus, Grafana).
 3. Verifique: Grafana em `http://localhost:3000`, Prometheus em `http://localhost:9090`.
-4. (Fases seguintes) Execute os serviços Spring Boot e o frontend React.
+
+### Serviços implementados (Fase 2)
+
+- **Build e testes (Java 21 + Maven):** `mvn verify` na raiz (compila gateway + api-service e roda os testes de RBAC/multi-tenant).
+- **Executar api-service local:** `mvn -pl services/api-service spring-boot:run` (porta `8081`; espera PostgreSQL ativo e a variável `JWT_SECRET` definida).
+- **Executar gateway local:** `mvn -pl services/gateway-service spring-boot:run` (porta `8080`; espera Redis ativo e a mesma `JWT_SECRET`).
+- **Imagens Docker:** `docker compose build api-service gateway-service` e `docker compose up -d` sobem toda a pilha, incluindo os dois serviços.
+- **Rotas publicadas pela borda:** `/api/v1/sources`, `/api/v1/integrations` (CRUD/status), `/api/v1/dashboards/overview`, `/api/v1/audit-logs` (ADMIN).
+
+Os demais serviços (`integration`, `processing`, `notification`) e o frontend React entram nas Fases 3–5.
 
 Guia completo: [docs/07-instalacao-local.md](docs/07-instalacao-local.md).
 
