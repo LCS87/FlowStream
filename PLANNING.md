@@ -1,6 +1,6 @@
 # FlowStream — Planejamento do Projeto
 
-> **Status:** Fase 2 concluída (Gateway + api-service com JWT/RBAC/multi-tenant testados); próxima: Fase 3 (ingestão + Outbox + Kafka)  
+> **Status:** Fase 3 concluída (ingestão 202 + Outbox + relay Kafka + conectores Resilience4j testados); próxima: Fase 4 (processing: consumers, idempotência, retry/DLQ, batch)  
 > **Data base:** 2026-12-27  
 > **Nome:** FlowStream — Plataforma de Integração e Processamento de Eventos
 
@@ -186,7 +186,7 @@ FlowStream/
 | 0 | Fundação e planejamento (este documento, docs, ADRs, estrutura) | Repo público + planejamento revisado |
 | 1 | Infra local (docker-compose) + observabilidade base + CI | `docker compose up` saudável |
 | 2 | Gateway + API Service + Segurança (JWT/RBAC/multi-tenant) | Testes auth/RBAC/multi-tenant verdes — **concluída em 2026-12-27** (`mvn verify` verde: decoders JWT, correlation-id, RBAC, isolamento de tenant, auditoria, ProblemDetail) |
-| 3 | Ingestão + Outbox + Kafka + conectores (Resilience4j) | Evento `202` chega ao Kafka (Testcontainers) |
+| 3 | Ingestão + Outbox + Kafka + conectores (Resilience4j) | Evento `202` chega ao Kafka (Testcontainers) — **concluída em 2026-12-27**: E2E com broker Kafka real valida envelope canônico, headers, `SENT/PUBLISHED` (EmbeddedKafka por padrão em qualquer ambiente; variante PostgreSQL+Kafka via Testcontainers executável com `-Dflowstream.e2e=true`; nota: docker-java/npipe do Docker Desktop pode falhar intermitentemente em alguns Windows) |
 | 4 | Processing (consumers, idempotência, retry/DLQ, replay) + Spring Batch | Reenvio não duplica; DLQ/replay OK |
 | 5 | Notification + Frontend React/TS + Playwright E2E | Fluxo completo pela UI |
 | 6 | Kubernetes (manifests/Helm, probes, HPA) | Sobe em cluster local (kind/k3d) |

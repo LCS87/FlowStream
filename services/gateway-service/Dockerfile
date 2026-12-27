@@ -4,6 +4,7 @@ WORKDIR /workspace
 COPY pom.xml .
 COPY services/gateway-service/pom.xml services/gateway-service/pom.xml
 COPY services/api-service/pom.xml services/api-service/pom.xml
+COPY services/integration-service/pom.xml services/integration-service/pom.xml
 RUN mvn -q -pl services/gateway-service -am dependency:go-offline || true
 COPY services/gateway-service/src services/gateway-service/src
 RUN mvn -q -pl services/gateway-service -am package -DskipTests
