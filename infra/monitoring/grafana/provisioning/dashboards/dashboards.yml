@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: flowstream
+    orgId: 1
+    folder: FlowStream
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards

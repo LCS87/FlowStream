@@ -1,0 +1,25 @@
+name: Feature / Tarefa
+description: Nova funcionalidade ou entrega de fase do roadmap
+labels: ["enhancement"]
+body:
+  - type: input
+    id: phase
+    attributes:
+      label: Fase do roadmap
+      placeholder: "Ex.: Fase 2 — Gateway + API Service"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Descrição
+      description: O que precisa ser entregue e por quê
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critérios de aceite
+      description: Lista objetiva do que define a tarefa como pronta
+    validations:
+      required: true

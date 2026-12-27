@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["prometheus:9090"]
+
+  # Métricas expostas pelo OpenTelemetry Collector (pipeline de métricas dos serviços)
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8889"]
+
+  # Scrape direto dos serviços Spring Boot (Actuator /actuator/prometheus)
+  # Ajuste/ative conforme os serviços forem subindo nas fases 2-5.
+  - job_name: flowstream-services
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - "host.docker.internal:8080" # gateway-service
+          - "host.docker.internal:8081" # api-service
+          - "host.docker.internal:8082" # integration-service
+          - "host.docker.internal:8083" # processing-service
+          - "host.docker.internal:8084" # notification-service

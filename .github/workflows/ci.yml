@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  repo-sanity:
+    name: Sanity Check (Fase 0)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify core documentation exists
+        run: |
+          test -f README.md
+          test -f PLANNING.md
+          test -f .env.example
+          test -f docker-compose.yml
+          test -f docs/01-visao-escopo.md
+          test -f docs/02-arquitetura.md
+          test -f docs/03-contratos-e-topicos.md
+          test -f docs/04-seguranca-observabilidade.md
+          test -f docs/05-estrategia-testes.md
+          test -f docs/06-roadmap.md
+          test -f docs/07-instalacao-local.md

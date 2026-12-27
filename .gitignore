@@ -1,0 +1,42 @@
+# Git / IDE
+.git/
+.idea/
+.vscode/
+*.iml
+*.swp
+.DS_Store
+Thumbs.db
+
+# Secrets / Environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Java / Maven / Gradle
+target/
+build/
+.gradle/
+*.class
+*.jar
+*.war
+*.log
+hs_err_pid*
+
+# Node / React / Playwright
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+npm-debug.log*
+pnpm-debug.log*
+
+# Data / Temp / Local volumes
+data/
+tmp/
+*.tmp
+*.bak
