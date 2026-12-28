@@ -171,6 +171,8 @@ services:
         condition: service_started
       integration-service:
         condition: service_started
+      processing-service:
+        condition: service_started
 
   integration-service:
     build:
@@ -195,6 +197,32 @@ services:
       postgres:
         condition: service_healthy
       kafka:
+        condition: service_healthy
+
+  processing-service:
+    build:
+      context: .
+      dockerfile: services/processing-service/Dockerfile
+    container_name: flowstream-processing-service
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-flowstream}
+      POSTGRES_USER: ${POSTGRES_USER:-flowstream}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      JWT_SECRET: ${JWT_SECRET}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
 volumes:

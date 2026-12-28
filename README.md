@@ -4,7 +4,9 @@
 
 Recebe eventos e lotes de múltiplos sistemas, valida e transforma informações, identifica inconsistências, garante entrega confiável e expõe observabilidade completa de ponta a ponta.
 
-> **Status do projeto:** **Fase 3 concluída** — além do gateway e do api-service, o `integration-service` está implementado: ingestão `POST /api/v1/events` com `202` + `Idempotency-Key`, dedupe por tenant, Outbox transacional (`received_events` + `outbox_events` na mesma TX), relay Kafka com `FOR UPDATE SKIP LOCKED` e headers de contrato, conectores externos com Retry/Circuit Breaker (Resilience4j) marcando `DEGRADED` + alerta em `flowstream.alerts`. Verificado por E2E com broker Kafka real. Próxima fase: processing (consumers, idempotência, retry/DLQ, Spring Batch). Veja o [roadmap](docs/06-roadmap.md).
+> **Status do projeto:** **Fase 4 concluída** — gateway, api-service, integration-service e processing-service implementados. O processing consome lowstream.events.raw (consumer group), aplica idempotência (Redis fast-path + restrição única em PostgreSQL), valida/transforma eventos, publica processed/DLQ, roteia retry (
+etry.1m/
+etry.5m), persiste inconsistências e suporta replay auditado da DLQ. Também inclui importação de lotes CSV/JSON com relatório por execução (lidos/processados/inconsistentes/pulados). Verificado por testes unitários, MockMvc e E2E com Kafka embarcado. Próxima fase: notification-service + frontend React/TS. Veja o [roadmap](docs/06-roadmap.md).
 
 ---
 
@@ -137,16 +139,18 @@ FlowStream/
 2. Suba a infraestrutura: `docker compose up -d` (PostgreSQL, MongoDB, Redis, Kafka KRaft, OTel Collector, Prometheus, Grafana).
 3. Verifique: Grafana em `http://localhost:3000`, Prometheus em `http://localhost:9090`.
 
-### Serviços implementados (Fases 2–3)
+### Serviços implementados (Fases 2–4)
 
-- **Build e testes (Java 21 + Maven):** `mvn verify` na raiz (compila gateway, api-service e integration-service; roda testes unitários, MockMvc e o E2E Kafka).
-- **Executar api-service local:** `mvn -pl services/api-service spring-boot:run` (porta `8081`; espera PostgreSQL ativo e a variável `JWT_SECRET` definida).
-- **Executar gateway local:** `mvn -pl services/gateway-service spring-boot:run` (porta `8080`; espera Redis ativo e a mesma `JWT_SECRET`).
-- **Executar integration-service local:** `mvn -pl services/integration-service spring-boot:run` (porta `8082`; espera PostgreSQL e Kafka ativos, com `KAFKA_BOOTSTRAP_SERVERS` e `JWT_SECRET` definidos).
-- **Imagens Docker:** `docker compose build api-service gateway-service integration-service` e `docker compose up -d` sobem toda a pilha.
-- **Rotas publicadas pela borda:** `/api/v1/sources`, `/api/v1/integrations` (CRUD/status no api-service; `POST /{id}/sync` no integration-service), `POST /api/v1/events` (ingestão `202`), `/api/v1/dashboards/overview`, `/api/v1/audit-logs` (ADMIN).
+- **Build e testes (Java 21 + Maven):** mvn verify na raiz (compila gateway, api-service, integration-service e processing-service; roda testes unitários, MockMvc e E2E com Kafka embarcado).
+- **Executar api-service local:** mvn -pl services/api-service spring-boot:run (porta 8081; espera PostgreSQL ativo e JWT_SECRET).
+- **Executar gateway local:** mvn -pl services/gateway-service spring-boot:run (porta 8080; espera Redis ativo e a mesma JWT_SECRET).
+- **Executar integration-service local:** mvn -pl services/integration-service spring-boot:run (porta 8082; espera PostgreSQL e Kafka ativos).
+- **Executar processing-service local:** mvn -pl services/processing-service spring-boot:run (porta 8083; espera PostgreSQL, Kafka e Redis ativos).
+- **Imagens Docker:** docker compose build api-service gateway-service integration-service processing-service e docker compose up -d sobem a pilha.
+- **Rotas publicadas pela borda:** /api/v1/sources, /api/v1/integrations (CRUD/status no api-service; POST /{id}/sync no integration-service), POST /api/v1/events (ingestão 202), /api/v1/events/{eventId} (status), /api/v1/inconsistencies, /api/v1/dlq (listagem/replay), /api/v1/batches (importação CSV/JSON), /api/v1/dashboards/overview, /api/v1/audit-logs (ADMIN).
 
-Os demais serviços (`integration`, `processing`, `notification`) e o frontend React entram nas Fases 3–5.
+Os demais serviços (
+otification-service) e o frontend React entram na Fase 5.
 
 Guia completo: [docs/07-instalacao-local.md](docs/07-instalacao-local.md).
 
