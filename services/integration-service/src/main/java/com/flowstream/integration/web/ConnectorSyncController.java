@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Dispara coleta no conector externo com resiliencia (CB/retry). */
 @RestController
 @RequestMapping("/api/v1/integrations")
 public class ConnectorSyncController {

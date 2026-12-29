@@ -17,10 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Fontes de dados: leitura liberada a todos os papeis autenticados;
- * criacao restrita a ADMIN e INTEGRATION_MANAGER (RBAC).
- */
 @RestController
 @RequestMapping("/api/v1/sources")
 public class SourceController {

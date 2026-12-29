@@ -5,10 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-/**
- * Visao do principal autenticado usada por controladores e servicos:
- * usuario (sub), organizacao (tenant) e papeis RBAC.
- */
 public record AuthenticatedUser(String userId, String organizationId, Collection<String> roles) {
 
     public static AuthenticatedUser from(Jwt jwt) {

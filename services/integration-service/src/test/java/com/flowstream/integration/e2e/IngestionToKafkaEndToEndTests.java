@@ -33,11 +33,6 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.testcontainers.utility.DockerImageName;
 
-/**
- * Criterio de pronto da Fase 3: evento aceito com 202 chega ao Kafka pelo
- * relay do Outbox (PostgreSQL + Kafka reais via Testcontainers), com headers
- * de contrato e envelope canonico.
- */
 @SpringBootTest(properties = {
         "spring.flyway.clean-disabled=true",
         "spring.jpa.hibernate.ddl-auto=validate",

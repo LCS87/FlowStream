@@ -8,7 +8,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
-/** Mensagem na DLQ com motivo, contador de tentativas e estado de replay. */
 @Entity
 @Table(name = "dlq_messages", schema = "processing")
 public class DlqMessageEntity {

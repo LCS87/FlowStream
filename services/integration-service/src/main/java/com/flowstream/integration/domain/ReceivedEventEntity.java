@@ -9,10 +9,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Evento aceito pela ingestao. O estado explicito suporta a consistencia
- * eventual: RECEIVED (aceito, outbox pendente) -> PUBLISHED (no Kafka).
- */
 @Entity
 @Table(name = "received_events", schema = "integration")
 public class ReceivedEventEntity {

@@ -11,7 +11,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
-/** Resource Server OAuth2 stateless; autorizacao fina via RBAC. */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {

@@ -11,10 +11,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 
-/**
- * Decodificador JWT do integration-service (mesma chave e contrato de claims
- * do Gateway/api-service). Valida assinatura HMAC e expiracao.
- */
 public class FlowStreamJwtDecoder implements JwtDecoder {
 
     private final String hmacSecret;

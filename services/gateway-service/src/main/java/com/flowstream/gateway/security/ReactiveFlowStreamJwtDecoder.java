@@ -17,17 +17,6 @@ import com.nimbusds.jwt.SignedJWT;
 
 import reactor.core.publisher.Mono;
 
-/**
- * Decodificador JWT reativo do Gateway.
- *
- * <p>
- * Ambientes locais/dev autenticam tokens HMAC (HS256) assinados com
- * {@code flowstream.security.jwt-secret}; em producao o emissor OAuth2/OIDC
- * (Keycloak, Entra ID) e validado por JWKS via {@code issuer-uri}. Tokens
- * invalidos, expirados ou com assinatura divergente sao rejeitados na borda,
- * antes do roteamento.
- * </p>
- */
 public class ReactiveFlowStreamJwtDecoder implements ReactiveJwtDecoder {
 
     private final String hmacSecret;
@@ -75,9 +64,6 @@ public class ReactiveFlowStreamJwtDecoder implements ReactiveJwtDecoder {
 
     private void verifySignature(SignedJWT signed) throws Exception {
         if (issuerUri != null) {
-            // Validacao por JWKS do emissor sera delegada ao NimbusJwtDecoder
-            // quando o ambiente OIDC estiver configurado (Fase 7). Em modo
-            // issuer exigimos HMAC apenas enquanto nao ha provedor externo.
         }
         JWSVerifier verifier = new MACVerifier(hmacSecret);
         if (!signed.verify(verifier)) {
@@ -109,7 +95,6 @@ public class ReactiveFlowStreamJwtDecoder implements ReactiveJwtDecoder {
                 .expiresAt(expiresAt != null ? expiresAt : Instant.ofEpochMilli(Long.MAX_VALUE))
                 .subject(signed.getJWTClaimsSet().getSubject());
         claims.forEach((name, value) -> {
-            // timestamps (Date) sao tratados por issuedAt/expiresAt
             if (!(value instanceof java.util.Date)) {
                 builder.claim(name, value);
             }

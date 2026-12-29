@@ -1,6 +1,5 @@
 package com.flowstream.api.dto;
 
-/** Contratos REST dos KPIs do dashboard operacional. */
 public final class DashboardDtos {
 
     private DashboardDtos() {

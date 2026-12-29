@@ -12,7 +12,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Casos de uso de integracoes, sempre no tenant do principal. */
 @Service
 public class IntegrationService {
 
@@ -34,7 +33,6 @@ public class IntegrationService {
         if (!sourceRepository.existsById(request.sourceId())) {
             throw new NotFoundException("Source", request.sourceId());
         }
-        // Isolamento multi-tenant: a fonte precisa pertencer a mesma organizacao.
         var source = sourceRepository.findById(request.sourceId()).orElseThrow();
         if (!source.getOrganizationId().equals(organizationId)) {
             throw new NotFoundException("Source", request.sourceId());

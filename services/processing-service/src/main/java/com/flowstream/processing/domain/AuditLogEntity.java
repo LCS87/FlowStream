@@ -6,7 +6,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
-/** Trilha append-only de operacoes do processing (ex.: replay de DLQ). */
 @Entity
 @Table(name = "audit_logs", schema = "processing")
 public class AuditLogEntity {

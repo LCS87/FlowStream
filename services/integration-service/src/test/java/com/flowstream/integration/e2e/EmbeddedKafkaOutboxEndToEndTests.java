@@ -29,14 +29,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
-/**
- * Criterio de pronto da Fase 3 (verificacao padrao, sem Docker): evento
- * aceito com 202 chega ao Kafka pelo relay do Outbox, com envelope canonico
- * e headers de contrato, evoluindo para PUBLISHED/SENT. Usa broker Kafka
- * real em JVM (EmbeddedKafka KRaft). A variante com PostgreSQL+Kafka reais
- * via Testcontainers existe em IngestionToKafkaEndToEndTests (execucao
- * explicita: -Dflowstream.e2e=true).
- */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:phase3embedded;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.driver-class-name=org.h2.Driver",

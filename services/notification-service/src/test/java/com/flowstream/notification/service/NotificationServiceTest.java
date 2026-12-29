@@ -26,7 +26,7 @@ class NotificationServiceTest {
 
     NotificationRepository notificationRepository = mock(NotificationRepository.class);
     NotificationChannelRepository channelRepository = mock(NotificationChannelRepository.class);
-    RestClient restClient = RestClient.builder().build(); // not used on no-channel path
+    RestClient restClient = RestClient.builder().build();
     NotificationService service;
 
     @BeforeEach
@@ -56,7 +56,7 @@ class NotificationServiceTest {
         assertThat(result.getOrganizationId()).isEqualTo("org-a");
         assertThat(result.getType()).isEqualTo("DLQ_EVENT");
         assertThat(result.getStatus()).isEqualTo("NEW");
-        verify(notificationRepository, times(2)).save(any(NotificationEntity.class)); // create + status update
+        verify(notificationRepository, times(2)).save(any(NotificationEntity.class));
     }
 
     @Test

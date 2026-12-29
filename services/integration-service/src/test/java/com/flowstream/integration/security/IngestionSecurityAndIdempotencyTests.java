@@ -22,11 +22,6 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Fase 3 - ingestao: RBAC, exigencia do Idempotency-Key, resposta 202 e
- * gravacao atomica evento+outbox (nao ha linha de outbox sem evento e vice
- * -versa). Relay e criacao de topicos desligados (sem broker aqui).
- */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:phase3tests;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.driver-class-name=org.h2.Driver",

@@ -9,7 +9,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Conector externo (API REST) cadastrado para coleta periodica/on-demand. */
 @Entity
 @Table(name = "connector_configs", schema = "integration")
 public class ConnectorConfigEntity {

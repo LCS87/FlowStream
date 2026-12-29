@@ -7,7 +7,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-/** Acesso a integracoes sempre escopado por organizacao (multi-tenant). */
 public interface IntegrationRepository extends JpaRepository<IntegrationEntity, String> {
 
     Page<IntegrationEntity> findByOrganizationId(String organizationId, Pageable pageable);

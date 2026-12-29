@@ -11,10 +11,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Resource Server OAuth2: toda API exige JWT valido; autorizacao fina por
- * RBAC (@PreAuthorize) nos endpoints. Sem estado (stateless), sem sessao.
- */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {

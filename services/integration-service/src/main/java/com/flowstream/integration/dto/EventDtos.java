@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.Map;
 
-/** Contratos REST da ingestao de eventos e do sync de conectores. */
 public final class EventDtos {
 
     private EventDtos() {

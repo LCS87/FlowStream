@@ -6,7 +6,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
-/** Inconsistencia de dado identificada no processamento (erro permanente). */
 @Entity
 @Table(name = "inconsistencies", schema = "processing")
 public class InconsistencyEntity {

@@ -16,13 +16,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Pipeline de importacao de lotes CSV/JSON: leitura registro a registro com
- * classificacao de resultado (processado / inconsistente / pulado), chave de
- * idempotencia estavel por linha (jobId:linha) e relatorio persistido por
- * execucao. Cada registro entra pelo MESMO caminho do processador de eventos
- * (validacao, dedupe, publicacao processed/DLQ).
- */
 @Service
 public class BatchImportService {
 
@@ -101,8 +94,6 @@ public class BatchImportService {
         try {
             return eventProcessor.process(envelopeJson, envelope);
         } catch (RuntimeException transientFailure) {
-            // Em lote, falha transitória do registro conta como inconsistencia
-            // do lote (o pipeline continua); o caminho de eventos cuida do retry.
             return EventProcessor.Outcome.INCONSISTENT;
         }
     }

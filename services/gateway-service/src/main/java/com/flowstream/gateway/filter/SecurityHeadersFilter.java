@@ -8,9 +8,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-/**
- * Hardening basico de headers HTTP na borda.
- */
 @Component
 public class SecurityHeadersFilter implements GlobalFilter, Ordered {
 

@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Estado do evento no ciclo de vida (consistencia eventual explicita). */
 @RestController
 @RequestMapping("/api/v1/events")
 public class EventStatusController {

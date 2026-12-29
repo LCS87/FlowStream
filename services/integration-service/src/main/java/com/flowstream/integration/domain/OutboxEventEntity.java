@@ -9,10 +9,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Linha do Transactional Outbox: gravada NA MESMA transacao do evento
- * recebido (evita dual-write) e publicada depois pelo relay Kafka.
- */
 @Entity
 @Table(name = "outbox_events", schema = "integration")
 public class OutboxEventEntity {

@@ -3,9 +3,6 @@ package com.flowstream.integration.messaging;
 import java.time.Instant;
 import java.util.Map;
 
-/**
- * Envelope canonico publicado no Kafka (contrato docs/03-contratos-e-topicos).
- */
 public record EventEnvelope(
         String eventId,
         String eventType,

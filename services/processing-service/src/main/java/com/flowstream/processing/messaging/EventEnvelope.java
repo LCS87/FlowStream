@@ -3,7 +3,6 @@ package com.flowstream.processing.messaging;
 import java.time.Instant;
 import java.util.Map;
 
-/** Envelope canonico consumido do Kafka (contrato docs/03). */
 public record EventEnvelope(
         String eventId,
         String eventType,

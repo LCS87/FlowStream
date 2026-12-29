@@ -11,11 +11,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
-/**
- * Consumers Kafka (mesmo group.id, escalaveis por particao) dos topicos raw e
- * retry. Sucesso persiste/processa; duplicados sao apenas confirmados; falha
- * transitória roteia retry -> DLQ.
- */
 @Component
 public class EventsListener {
 

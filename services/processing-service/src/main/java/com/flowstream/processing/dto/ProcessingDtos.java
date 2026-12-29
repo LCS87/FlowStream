@@ -6,7 +6,6 @@ import com.flowstream.processing.domain.InconsistencyEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** Contratos REST do processing-service. */
 public final class ProcessingDtos {
 
     private ProcessingDtos() {

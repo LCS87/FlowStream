@@ -7,7 +7,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.config.TopicBuilder;
 
-/** Topicos consumidos/produzidos por este servico (broker sem auto-create). */
 @Configuration
 @ConditionalOnProperty(name = "flowstream.topics.auto-create", havingValue = "true", matchIfMissing = true)
 public class KafkaTopicsConfig {

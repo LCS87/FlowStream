@@ -10,7 +10,6 @@ import com.flowstream.processing.repository.DlqMessageRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Reprocessamento auditado de mensagem da DLQ dentro do tenant do token. */
 @Service
 public class ReplayService {
 

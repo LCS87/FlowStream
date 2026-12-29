@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Consulta de inconsistencias, sempre no tenant do token. */
 @RestController
 @RequestMapping("/api/v1/inconsistencies")
 public class InconsistencyController {

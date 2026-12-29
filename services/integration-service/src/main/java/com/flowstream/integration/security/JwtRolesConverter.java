@@ -11,7 +11,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
-/** Mapeia claims de papeis RBAC (roles / realm_access.roles) para ROLE_*. */
 public class JwtRolesConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 
     @Override

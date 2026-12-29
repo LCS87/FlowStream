@@ -1,6 +1,5 @@
 package com.flowstream.processing.messaging;
 
-/** Topicos do contrato FlowStream consumidos/produzidos pelo processing. */
 public final class Topics {
 
     private Topics() {

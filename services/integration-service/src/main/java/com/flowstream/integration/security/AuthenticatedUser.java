@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-/** Principal autenticado: usuario, tenant (organization_id) e papeis. */
 public record AuthenticatedUser(String userId, String organizationId, Collection<String> roles) {
 
     public static AuthenticatedUser from(Jwt jwt) {

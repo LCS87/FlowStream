@@ -15,13 +15,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Processamento do envelope canonico: idempotencia em duas camadas (Redis
- * fast-path + UNIQUE duravel no PostgreSQL), validacao permanente (erro de
- * dado -> inconsistencies + DLQ) e publicacao do evento processado. Falhas
- * transitórias (banco/Kafka indisponivel) propagam RetryableProcessingException
- * para o roteador de retry/DLQ.
- */
 @Service
 public class EventProcessor {
 
@@ -58,14 +51,10 @@ public class EventProcessor {
     @Transactional
     public Outcome process(String envelopeJson, EventEnvelope envelope) {
         String organizationId = envelope.organizationId();
-
-        // Camada 1: fast-path Redis (SET NX EX).
         if (!idempotencyService.tryAcquire(organizationId, envelope.idempotencyKey())) {
             log.info("Evento duplicado (redis) org={} eventId={}", organizationId, envelope.eventId());
             return Outcome.DUPLICATE;
         }
-
-        // Camada 2: garantia duravel no PostgreSQL.
         if (processedEventRepository
                 .findByOrganizationIdAndIdempotencyKey(organizationId, envelope.idempotencyKey())
                 .isPresent()) {
@@ -111,11 +100,9 @@ public class EventProcessor {
             log.info("Evento processado org={} eventId={}", organizationId, processed.getEventId());
             return Outcome.PROCESSED;
         } catch (org.springframework.dao.DataIntegrityViolationException concurrentDuplicate) {
-            // Corrida entre instancias: a constraint UNIQUE decide (DUPLICATE).
             log.info("Evento duplicado (constraint) org={} eventId={}", organizationId, envelope.eventId());
             return Outcome.DUPLICATE;
         } catch (RuntimeException datastoreOrBrokerFailure) {
-            // Persistencia/publicacao falhou de forma transitória: retry/DLQ.
             throw new RetryableProcessingException(
                     "Falha transitória ao processar evento " + envelope.eventId(), datastoreOrBrokerFailure);
         }

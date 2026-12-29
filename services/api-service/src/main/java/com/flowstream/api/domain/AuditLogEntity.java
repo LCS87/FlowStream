@@ -7,10 +7,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Trilha de auditoria append-only: registrada em toda mutacao relevante com
- * ator, tenant, entidade e detalhes. Nao existe operacao de update/delete.
- */
 @Entity
 @Table(name = "audit_logs", schema = "api")
 public class AuditLogEntity {

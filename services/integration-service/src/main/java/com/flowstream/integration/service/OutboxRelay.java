@@ -13,12 +13,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Relay do Transactional Outbox: busca linhas PENDING com FOR UPDATE SKIP
- * LOCKED, publica o envelope no Kafka (headers de tracing/correlacao) e marca
- * SENT + PUBLISHED no mesmo escopo. Falha de publish deixa a linha PENDING
- * (nova tentativa no proximo ciclo, com contador de tentativas).
- */
 @Component
 public class OutboxRelay {
 
@@ -92,8 +86,6 @@ public class OutboxRelay {
 
     private void publish(OutboxEventEntity outbox) {
         try {
-            // Falha de publish propaga excecao ANTES do markSent: a linha
-            // permanece PENDING e sera reenviada no proximo ciclo.
             kafkaTemplate.send(toRecord(outbox)).get(10, java.util.concurrent.TimeUnit.SECONDS);
         } catch (Exception e) {
             throw new IllegalStateException("Falha ao publicar outbox no Kafka", e);

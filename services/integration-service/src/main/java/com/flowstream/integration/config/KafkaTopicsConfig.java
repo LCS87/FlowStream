@@ -8,11 +8,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.config.TopicBuilder;
 
-/**
- * Topicos produzidos por este servico. O broker local vem com
- * auto-create desabilitado, logo a criacao explicita e obrigatoria.
- * Desligavel em ambientes sem broker (testes de contexto H2).
- */
 @Configuration
 @ConditionalOnProperty(name = "flowstream.topics.auto-create", havingValue = "true", matchIfMissing = true)
 public class KafkaTopicsConfig {

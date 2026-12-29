@@ -11,11 +11,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
-/**
- * Extrai as autoridades RBAC do token. Aceita a claim {@code roles} (flat ou
- * em {@code realm_access.roles}, formato Keycloak) e mapeia para
- * {@code ROLE_*}, alimentando @PreAuthorize nos controladores.
- */
 public class JwtRolesConverter
         implements Converter<Jwt, AbstractAuthenticationToken> {
 

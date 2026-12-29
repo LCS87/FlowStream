@@ -27,11 +27,6 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Fase 4 - borda REST: RBAC (replay ADMIN/OPERATOR), status do evento,
- * listagens tenant-scoped e importacao de lote com classificacao de
- * resultados. Listeners Kafka desligados (sem broker aqui).
- */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:phase4tests;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.driver-class-name=org.h2.Driver",
@@ -108,8 +103,6 @@ class ProcessingSecurityAndTenantTests {
         mockMvc.perform(get("/api/v1/events/event-bad").with(token(ORG_A, "VIEWER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("INCONSISTENT"));
-
-        // Evento de outra organizacao nao existe para este tenant (404).
         mockMvc.perform(get("/api/v1/events/event-other").with(token(ORG_A, "VIEWER")))
                 .andExpect(status().isNotFound());
     }
@@ -136,7 +129,7 @@ class ProcessingSecurityAndTenantTests {
                 .andExpect(jsonPath("$.totalSkipped").value(1))
                 .andExpect(jsonPath("$.status").value("COMPLETED"));
 
-        assertThat(processedEventRepository.count()).isEqualTo(4); // seed (2) + registros validos do lote (2)
+        assertThat(processedEventRepository.count()).isEqualTo(4);
         assertThat(auditLogRepository.count()).isEqualTo(1);
         assertThat(auditLogRepository.findAll().get(0).getAction()).isEqualTo("BATCH_IMPORTED");
     }

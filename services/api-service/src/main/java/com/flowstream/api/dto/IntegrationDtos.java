@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
-/** Contratos REST de integracoes (request/response). */
 public final class IntegrationDtos {
 
     private IntegrationDtos() {

@@ -7,7 +7,6 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-/** Implementacao RestClient da busca em APIs externas (payload JSON). */
 @Component
 public class RestClientExternalFetcher implements ExternalFetcher {
 

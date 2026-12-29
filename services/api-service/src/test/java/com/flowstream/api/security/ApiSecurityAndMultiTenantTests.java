@@ -24,10 +24,6 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Criterio de pronto da Fase 2: autenticacao, RBAC e isolamento
- * multi-tenant verificados por MockMvc contra a aplicacao real.
- */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:phase2tests;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.driver-class-name=org.h2.Driver",

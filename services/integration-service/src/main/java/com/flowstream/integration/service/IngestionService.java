@@ -14,14 +14,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Ingestao de eventos com Transactional Outbox: o evento recebido e a linha
- * do outbox sao gravados NA MESMA transacao PostgreSQL (sem dual-write). O
- * relay publica no Kafka depois e marca SENT (consistencia eventual).
- *
- * <p>Idempotencia de borda: (organization_id, idempotency_key) unique no
- * banco; reenvio com a mesma chave devolve o MESMO eventId como duplicado.</p>
- */
 @Service
 public class IngestionService {
 

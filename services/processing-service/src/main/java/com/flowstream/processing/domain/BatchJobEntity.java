@@ -6,7 +6,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
-/** Execucao de importacao de lote (CSV/JSON) com contadores por resultado. */
 @Entity
 @Table(name = "batch_jobs", schema = "processing")
 public class BatchJobEntity {

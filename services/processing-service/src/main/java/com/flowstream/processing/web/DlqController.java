@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Listagem da DLQ e reprocessamento auditado (OPERATOR/ADMIN). */
 @RestController
 @RequestMapping("/api/v1/dlq")
 public class DlqController {

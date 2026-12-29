@@ -1,174 +1,248 @@
 # FlowStream
 
-**Plataforma Distribuída de Integração e Processamento de Eventos**
+Plataforma de integracao e processamento de eventos distribuidos, construida para demonstrar arquitetura de microsservicos orientada a eventos com Spring Boot, Kafka, PostgreSQL/MongoDB/Redis, observabilidade e deploy em Kubernetes/Azure.
 
-Recebe eventos e lotes de múltiplos sistemas, valida e transforma informações, identifica inconsistências, garante entrega confiável e expõe observabilidade completa de ponta a ponta.
+**Autor:** Leandro Costa  
+**Licenca:** MIT
 
-> **Status do projeto:** **Fase 7 concluída (blueprint + hardening)** — stack completa (Fases 0–6) + blueprint de deploy Azure (Bicep/AKS/ACR/Key Vault/PostgreSQL/Redis), overlay K8s Azure, workflow CD manual (GitHub Actions), hardening de borda (CORS allowlist + security headers no gateway), script de carga k6 e checklist de segurança/benchmark. Veja o [roadmap](docs/06-roadmap.md).
+## Visao geral
 
----
+O FlowStream recebe eventos de sistemas externos, garante ingestao confiavel (idempotencia + Outbox transacional), processa de forma assincrona com retry/DLQ, consolida dados para consulta e expoe monitoramento operacional por API e painel web.
 
-## 🎯 Por que este projeto existe
+### O que a plataforma entrega
+- Cadastro de fontes e integracoes (multi-tenant por organizacao).
+- Ingestao de eventos via API (`202 Accepted`) com `Idempotency-Key`.
+- Publicacao confiavel em Kafka via Transactional Outbox + relay.
+- Processamento assincrono com validacao, transformacao, idempotencia (Redis + PostgreSQL), retry escalonado e DLQ com replay auditado.
+- Importacao de lotes CSV/JSON com relatorio por execucao.
+- Notificacoes de falhas/alertas (consumo de DLQ/alerts) com dispatch de webhooks.
+- Dashboard/consultas operacionais e trilha de auditoria.
+- Seguranca: OAuth2 Resource Server (JWT), RBAC, isolamento por organizacao, validacao de entrada, rate limit, CORS por allowlist.
+- Observabilidade: logs estruturados, metricas Prometheus/Actuator, tracing OpenTelemetry.
+- Infra local (Docker Compose), manifests Kubernetes (Kustomize/kind-k3d) e blueprint Azure (Bicep/AKS).
 
-O **FlowStream** demonstra engenharia prática de **sistemas distribuídos e alta escala** além de um CRUD tradicional — aplicando padrões reais de produção:
-
-1. **Event-Driven Architecture** (Apache Kafka em modo KRaft)
-2. **Transactional Outbox Pattern** (publicação confiável sem dual-write)
-3. **Idempotência** ponta a ponta (Redis + restrição única persistente)
-4. **Retry com backoff & Dead Letter Queue (DLQ)** com reprocessamento auditável
-5. **Circuit Breaker & Retry** (Resilience4j) em integrações externas
-6. **Eventual Consistency** explícita e rastreável por estado
-7. **Consumer Groups** para escalabilidade horizontal
-8. **Observabilidade distribuída** (OpenTelemetry + Prometheus + Grafana + logs estruturados)
-
----
-
-## 🏗️ Arquitetura (Visão Macro)
-
-```mermaid
-flowchart TB
-    subgraph Client["Frontend — React + TypeScript"]
-        UI["Painel de Monitoramento · Integrações · Lotes · DLQ · Auditoria"]
-    end
-
-    GW["Spring Cloud Gateway\n(JWT · Rate Limit · CORS · Correlation ID)"]
-
-    subgraph Services["Microsserviços — Java 21 · Spring Boot 3.4"]
-        API["api-service\n(Auth/RBAC · Fontes · Dashboards · Auditoria)"]
-        INT["integration-service\n(Ingestão REST · Conectores · Outbox)"]
-        PROC["processing-service\n(Kafka Consumers · Validação · Spring Batch · DLQ)"]
-        NOTIF["notification-service\n(Alertas · Webhooks · Falhas)"]
-    end
-
-    KAFKA[["Apache Kafka (KRaft)\nEventos · Retry · DLQ"]]
-
-    subgraph Data["Persistência Poliglota"]
-        PG[("PostgreSQL 17\nTransacional · Outbox · Batch · Audit")]
-        MONGO[("MongoDB 8\nPayloads · Inconsistências · Snapshots")]
-        REDIS[("Redis 7\nIdempotência · Cache · Rate Limit")]
-    end
-
-    subgraph Obs["Observabilidade"]
-        OTEL["OpenTelemetry"]
-        PROM["Prometheus"]
-        GRAF["Grafana"]
-    end
-
-    UI -->|HTTPS / JSON| GW
-    GW --> API & INT & PROC
-    GW --> REDIS
-
-    API --> PG & REDIS
-    INT --> PG & MONGO
-    INT -->|Outbox Relay| KAFKA
-    KAFKA --> PROC
-    KAFKA --> NOTIF
-    PROC --> PG & MONGO & REDIS
-    NOTIF --> PG & REDIS
-
-    Services -.-> OTEL
-    Services -.-> PROM --> GRAF
-```
-
-Detalhamento completo em [docs/02-arquitetura.md](docs/02-arquitetura.md).
-
----
-
-## 🛠️ Stack Tecnológica
-
-| Camada | Tecnologia |
-| --- | --- |
-| **Linguagem & Framework** | Java 21 LTS · Spring Boot 3.4.x · Spring Cloud 2024.0.x |
-| **API Gateway** | Spring Cloud Gateway + Redis Rate Limiter |
-| **Mensageria** | Apache Kafka (KRaft) · Spring Kafka |
-| **Processamento em Lote** | Spring Batch (CSV / JSON) |
-| **Comunicação & Resiliência** | RestClient / OpenFeign · Resilience4j (Circuit Breaker, Retry) |
-| **Persistência** | PostgreSQL 17 + Flyway · MongoDB 8 · Redis 7 |
-| **Frontend** | React · TypeScript · Vite |
-| **Segurança** | Spring Security · OAuth2 Resource Server (JWT) · RBAC · Multi-tenancy |
-| **Testes** | JUnit 5 · Mockito · Spring Boot Test · MockMvc · Testcontainers · Playwright |
-| **Observabilidade** | OpenTelemetry · Prometheus · Grafana · Logs JSON · Actuator |
-| **Infra & CI/CD** | Docker · Docker Compose · GitHub Actions · SonarQube · Kubernetes · Azure |
-
----
-
-## 📁 Estrutura do Repositório
+## Arquitetura
 
 ```text
-FlowStream/
-├── services/
-│   ├── gateway-service/        # Spring Cloud Gateway
-│   ├── api-service/            # Identidade, RBAC, integrações, leitura e auditoria
-│   ├── integration-service/    # Ingestão REST, conectores externos e Outbox
-│   ├── processing-service/     # Consumers Kafka, validação, Spring Batch e DLQ
-│   └── notification-service/   # Alertas, webhooks e notificações de falha
-├── frontend/                   # Painel React + TypeScript
-├── infra/
-│   ├── docker/                 # Docker Compose e configs locais
-│   ├── monitoring/             # Prometheus, Grafana e OpenTelemetry Collector
-│   ├── k8s/                    # Manifests Kubernetes (Fase 6)
-│   └── azure/                  # Infraestrutura alvo Azure (Fase 7)
-├── docs/                       # Planejamento, contratos, testes, roadmap e ADRs
-│   └── adr/
-└── .github/                    # Workflows CI/CD, templates de issue e PR
+[Frontend React/TS] -> [Spring Cloud Gateway :8080]
+                                  |
+                    +-------------+-------------+------------------+
+                    |             |             |                  |
+              [api-service] [integration]  [processing]     [notification]
+                 :8081         :8082          :8083             :8084
+                    |             |   \        /   \                |
+                    |             |    \      /     \               |
+               [PostgreSQL]  [PostgreSQL] [Kafka] [Redis]    [PostgreSQL]
+                    |             |         |        \
+                 [Redis]          +----> [Outbox]   [PostgreSQL]
+
+Infra de apoio: MongoDB (provisionado), Prometheus, Grafana, OTel Collector.
 ```
 
----
+### Fluxo principal (evento)
+1. Cliente chama `POST /api/v1/events` no Gateway com JWT + `Idempotency-Key`.
+2. `integration-service` valida, aplica dedupe por `(organization_id, idempotency_key)` e grava `received_events` + `outbox_events` na mesma transacao.
+3. Relay do Outbox publica em `flowstream.events.raw` (Kafka) com headers de rastreio/contrato e marca envio.
+4. `processing-service` consome (consumer group), aplica idempotencia (Redis fast-path + unique no PostgreSQL), valida/transforma e publica `processed`.
+5. Falha transitoria -> retry (`retry.1m`, `retry.5m`); falha permanente/estouro -> `flowstream.events.dlq` + registro de inconsistencia/DLQ.
+6. `notification-service` consome DLQ/alerts, deduplica e dispara webhooks configurados.
+7. Operador consulta status/DLQ/inconsistencias/dashboard e pode solicitar replay auditado.
 
-## 📚 Documentação de Planejamento
+## Stack
 
-| Documento | Conteúdo |
-| --- | --- |
-| [PLANNING.md](PLANNING.md) | **Planejamento consolidado** (escopo, arquitetura, stack, padrões distribuídos, segurança, testes, CI/CD, roadmap) |
-| [01 — Visão e Escopo](docs/01-visao-escopo.md) | Problema, objetivos, personas, requisitos funcionais e não funcionais, MVP |
-| [02 — Arquitetura](docs/02-arquitetura.md) | Limites dos serviços, persistência poliglota, Outbox, idempotência e consistência eventual |
-| [03 — Contratos e Tópicos](docs/03-contratos-e-topicos.md) | Endpoints REST, Event Envelope JSON, tópicos Kafka, retry e DLQ |
-| [04 — Segurança e Observabilidade](docs/04-seguranca-observabilidade.md) | JWT/OAuth2, RBAC, multi-tenancy, auditoria, OTel, Prometheus e Grafana |
-| [05 — Estratégia de Testes](docs/05-estrategia-testes.md) | Metas de cobertura, Testcontainers, Playwright e testes de segurança |
-| [06 — Roadmap](docs/06-roadmap.md) | Fases 0 a 7, entregáveis e critérios de pronto (Definition of Done) |
-| [07 — Instalação Local](docs/07-instalacao-local.md) | Pré-requisitos, `.env`, `docker compose up`, verificação e troubleshooting |
-| [ADRs](docs/adr/) | Decisões arquiteturais registradas (`ADR-0001` a `ADR-0006`) |
+| Camada | Tecnologias |
+|---|---|
+| Linguagem/Runtime | Java 21, Maven (monorepo) |
+| Backend | Spring Boot 3.4.x, Spring Cloud Gateway, Spring Security (OAuth2 Resource Server/JWT), Spring Data JPA, Spring Kafka, Spring Validation, Actuator |
+| Resiliencia | Resilience4j (retry/circuit breaker nos conectores) |
+| Dados | PostgreSQL 17 (Flyway), Redis 7, MongoDB 8 (infra), Kafka (KRaft) |
+| Frontend | React + TypeScript + Vite, Playwright (E2E smoke) |
+| Observabilidade | Micrometer/Prometheus, Grafana, OpenTelemetry Collector (OTLP) |
+| Infra/Entrega | Docker Compose, Kubernetes (Kustomize, HPA, probes), Bicep (Azure), GitHub Actions (CI + CD manual) |
+| Testes | JUnit 5, Mockito, Spring Boot Test, MockMvc, Spring Kafka Test/EmbeddedKafka, H2 (testes JPA), k6 (carga) |
 
----
+## Estrutura do repositorio
 
-## 🚀 Desenvolvimento Local
+```text
+.
+├── .github/workflows/          # CI (build/test) e CD Azure (manual)
+├── docs/                       # Arquitetura, contratos, seguranca, roadmap, ADRs
+├── frontend/                   # Painel React + TypeScript (Vite)
+├── infra/
+│   ├── azure/                  # Bicep (blueprint)
+│   ├── k8s/                    # Kustomize base + overlay azure + kind-config
+│   ├── monitoring/             # Prometheus/Grafana
+│   └── otel/                   # OpenTelemetry Collector
+├── load-tests/k6/              # Script de carga
+├── services/
+│   ├── gateway-service/        # Borda: rotas, JWT, CORS, rate limit, headers
+│   ├── api-service/            # CRUD fontes/integracoes, auditoria, dashboard
+│   ├── integration-service/    # Ingestao, outbox, relay Kafka, conectores
+│   ├── processing-service/     # Consumers, idempotencia, retry/DLQ, lotes
+│   └── notification-service/   # Consumo DLQ/alerts, webhooks
+├── docker-compose.yml
+├── pom.xml                     # Agregador Maven
+└── .env.example
+```
 
-1. Copie `.env.example` para `.env` e ajuste os segredos locais.
-2. Suba a infraestrutura: `docker compose up -d` (PostgreSQL, MongoDB, Redis, Kafka KRaft, OTel Collector, Prometheus, Grafana).
-3. Verifique: Grafana em `http://localhost:3000`, Prometheus em `http://localhost:9090`.
+## Servicos e portas
 
-### Serviços implementados (Fases 2–7)
+| Servico | Porta | Responsabilidade |
+|---|---:|---|
+| gateway-service | 8080 | Entrada unica, JWT na borda, CORS allowlist, rate limit (Redis), roteamento, correlation-id |
+| api-service | 8081 | Fontes, integracoes, dashboard overview, auditoria (RBAC) |
+| integration-service | 8082 | `POST /events` (202), dedupe, Outbox + relay Kafka, sync de conector (Resilience4j) |
+| processing-service | 8083 | Consumo Kafka, idempotencia, validacao/transformacao, retry/DLQ/replay, lotes CSV/JSON |
+| notification-service | 8084 | Consumo de DLQ/alerts, persistencia/dedupe, webhooks |
+| frontend (Vite) | 5173 | Painel web |
 
-- **Build e testes (Java 21 + Maven):** mvn verify na raiz (compila gateway, api-service, integration-service, processing-service e notification-service; roda testes unitários, MockMvc e E2E com Kafka embarcado).
-- **Executar api-service local:** mvn -pl services/api-service spring-boot:run (porta 8081; espera PostgreSQL ativo e JWT_SECRET).
-- **Executar gateway local:** mvn -pl services/gateway-service spring-boot:run (porta 8080; espera Redis ativo e a mesma JWT_SECRET).
-- **Executar integration-service local:** mvn -pl services/integration-service spring-boot:run (porta 8082; espera PostgreSQL e Kafka ativos).
-- **Executar processing-service local:** mvn -pl services/processing-service spring-boot:run (porta 8083; espera PostgreSQL, Kafka e Redis ativos).
-- **Executar notification-service local:** mvn -pl services/notification-service spring-boot:run (porta 8084; espera PostgreSQL e Kafka ativos).
-- **Frontend (React + TS):** cd frontend && npm install && npm run dev (porta 5173; configure VITE_API_BASE_URL=http://localhost:8080).
-- **Imagens Docker:** docker compose build api-service gateway-service integration-service processing-service notification-service e docker compose up -d sobem a pilha.
-- **Rotas publicadas pela borda:** /api/v1/sources, /api/v1/integrations (CRUD/status; POST /{id}/sync), POST /api/v1/events (ingestão 202), /api/v1/events/{eventId}, /api/v1/inconsistencies, /api/v1/dlq (+replay), /api/v1/batches (CSV/JSON), /api/v1/notifications, /api/v1/notification-channels, /api/v1/dashboards/overview, /api/v1/audit-logs (ADMIN).
+## API (rotas via gateway)
 
-Guia completo: [docs/07-instalacao-local.md](docs/07-instalacao-local.md).
+Base: `http://localhost:8080/api/v1` (exige `Authorization: Bearer <jwt>`; health/info publicos).
 
----
+| Metodo | Rota | Descricao | Acesso |
+|---|---|---|---|
+| POST/GET/PATCH/DELETE | `/sources/**` | CRUD de fontes | ADMIN / INTEGRATION_MANAGER (leitura: VIEWER+) |
+| POST/GET/PATCH/DELETE | `/integrations/**` | CRUD de integracoes | ADMIN / INTEGRATION_MANAGER |
+| POST | `/integrations/{id}/sync` | Dispara sync do conector | ADMIN / INTEGRATION_MANAGER / OPERATOR |
+| POST | `/events` | Ingestao de evento (202, requer `Idempotency-Key`) | autenticado (org do token) |
+| GET | `/events/{eventId}` | Status do evento processado | autenticado (org) |
+| GET | `/inconsistencies` | Lista inconsistencias | autenticado (org) |
+| GET | `/dlq` | Lista DLQ | autenticado (org) |
+| POST | `/dlq/{id}/replay` | Reprocessa item da DLQ (auditado) | ADMIN / OPERATOR |
+| POST | `/batches` | Importa lote CSV/JSON | ADMIN / INTEGRATION_MANAGER / OPERATOR |
+| GET | `/batches/{id}` | Resultado do lote | autenticado (org) |
+| GET | `/notifications` | Lista notificacoes | autenticado (org) |
+| POST/GET | `/notification-channels/**` | Canais de webhook | ADMIN / INTEGRATION_MANAGER |
+| GET | `/dashboards/overview` | KPIs consolidados | autenticado (org) |
+| GET | `/audit-logs` | Auditoria | ADMIN |
 
-## ☸️ Kubernetes (Fase 6)
+Detalhes: `docs/03-contratos-e-topicos.md`.
 
-Manifests em infra/k8s/base (Kustomize), validados com kubectl kustomize. Guia completo (kind/k3d, build/load de imagens, apply, port-forward): [infra/k8s/README.md](infra/k8s/README.md).
+## Topicos Kafka
 
----
+| Topico | Finalidade |
+|---|---|
+| `flowstream.events.raw` | Eventos ingeridos (publicados pelo relay do Outbox) |
+| `flowstream.events.retry.1m` | Retry (1 min) |
+| `flowstream.events.retry.5m` | Retry (5 min) |
+| `flowstream.events.dlq` | Dead Letter Queue |
+| `flowstream.events.processed` | Eventos processados com sucesso |
+| `flowstream.alerts` | Alertas operacionais (ex.: conector degradado) |
 
-## ☁️ Azure & Hardening (Fase 7)
+## Seguranca
 
-- Blueprint de deploy: [docs/08-deploy-azure-hardening.md](docs/08-deploy-azure-hardening.md) (AKS/ACR/Key Vault/PostgreSQL/Redis/Observabilidade) + IaC base em infra/azure/ (Bicep).
-- Overlay K8s Azure: infra/k8s/overlays/azure (imagens ACR/tag, config gerenciada, ingress).
-- CD manual: .github/workflows/cd-azure.yml (build/push ACR + deploy AKS via OIDC).
-- Carga (k6): load-tests/k6/ingest-and-query.js (guia em load-tests/README.md).
-- Checklist segurança/benchmark: [docs/09-checklist-seguranca-carga.md](docs/09-checklist-seguranca-carga.md).
+- **Autenticacao:** OAuth2 Resource Server (JWT). Dev: HMAC via `JWT_SECRET`; prod: issuer/JWKS (`JWT_ISSUER_URI`).
+- **RBAC:** `ADMIN`, `INTEGRATION_MANAGER`, `OPERATOR`, `VIEWER` (claim `roles`).
+- **Multi-tenancy:** `organization_id` do token aplicado em consultas/mutacoes.
+- **Validacao:** Bean Validation nos DTOs; erros em RFC 7807 (`ProblemDetail`).
+- **Borda:** CORS allowlist (`CORS_ALLOWED_ORIGINS`), rate limit Redis, security headers, `X-Correlation-Id`.
+- **Dados:** queries parametrizadas (Spring Data), Flyway, Outbox transacional.
+- **Segredos:** variaveis de ambiente (`.env` fora do git); Key Vault no Azure.
 
----
+## Observabilidade
 
-## 📄 Licença
+- Health: `/actuator/health/liveness` e `/actuator/health/readiness`.
+- Metricas: `/actuator/prometheus` (Micrometer) -> Prometheus/Grafana (`infra/monitoring`).
+- Tracing/logs: OpenTelemetry Collector (`infra/otel`, OTLP); logs estruturados com contexto.
+- Local: Grafana `http://localhost:3000` (admin/admin), Prometheus `http://localhost:9090`.
 
-MIT — veja [LICENSE](LICENSE).
+## Como executar
+
+### Pre-requisitos
+- Git, Docker Desktop (Compose v2)
+- Java 21 + Maven 3.9+
+- Node.js 22+ (frontend)
+
+### 1) Configurar ambiente
+```powershell
+Copy-Item .env.example .env
+# Ajuste segredos (POSTGRES_PASSWORD, JWT_SECRET, etc.)
+```
+
+### 2) Subir infraestrutura
+```powershell
+docker compose up -d
+docker compose ps
+```
+Sobe Postgres, Mongo, Redis, Kafka (KRaft), OTel Collector, Prometheus e Grafana.
+
+### 3) Rodar os servicos (local)
+```powershell
+mvn -B -DskipTests package
+mvn -pl services/api-service spring-boot:run
+mvn -pl services/gateway-service spring-boot:run
+mvn -pl services/integration-service spring-boot:run
+mvn -pl services/processing-service spring-boot:run
+mvn -pl services/notification-service spring-boot:run
+```
+(Em terminais separados; defina `JWT_SECRET` no ambiente.)
+
+### 4) Rodar o frontend
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Acesse `http://localhost:5173` e informe um JWT com claims `sub`, `organization_id`, `roles`.
+
+### 5) Subir tudo via Docker Compose
+```powershell
+docker compose build
+docker compose up -d
+```
+
+## Kubernetes (local)
+
+Manifests em `infra/k8s/base` (Kustomize), validados com `kubectl kustomize`.
+
+```bash
+kind create cluster --name flowstream --config infra/k8s/kind-config.yaml
+# build das imagens (raiz) + kind load docker-image ...
+kubectl apply -k infra/k8s/base
+```
+Acesso: Gateway `http://localhost:8080` (NodePort 30080), Frontend `http://localhost:5173` (30081).
+
+## Azure (blueprint)
+
+- Guia: `docs/08-deploy-azure-hardening.md`
+- IaC: `infra/azure/main.bicep` (ACR, AKS, Key Vault, PostgreSQL Flexible Server, Redis, Log Analytics)
+- Overlay K8s: `infra/k8s/overlays/azure`
+- CD manual: `.github/workflows/cd-azure.yml` (OIDC -> ACR -> AKS)
+
+## Testes e qualidade
+
+```powershell
+# Backend (unit + integration + E2E Kafka embarcado)
+mvn -B verify
+
+# Frontend
+cd frontend; npm run build
+cd frontend; npm run test:e2e   # Playwright smoke
+
+# Carga (k6)
+k6 run -e BASE_URL=http://localhost:8080 -e TOKEN=<jwt> load-tests/k6/ingest-and-query.js
+```
+
+CI (`.github/workflows/ci.yml`): build + verify (Java 21) e checagem de sanidade. CD Azure manual separado.
+
+## Variaveis de ambiente
+
+Ver `.env.example`. Principais: `POSTGRES_*`, `KAFKA_BOOTSTRAP_SERVERS`, `REDIS_HOST/PORT/PASSWORD`, `JWT_SECRET` / `JWT_ISSUER_URI`, `CORS_ALLOWED_ORIGINS`, `OTEL_EXPORTER_OTLP_ENDPOINT`.
+
+## Documentacao
+
+- `docs/01-visao-escopo.md` - visao e escopo
+- `docs/02-arquitetura.md` - arquitetura
+- `docs/03-contratos-e-topicos.md` - contratos REST e topicos Kafka
+- `docs/04-seguranca-observabilidade.md` - seguranca e observabilidade
+- `docs/05-estrategia-testes.md` - estrategia de testes
+- `docs/06-roadmap.md` - roadmap
+- `docs/07-instalacao-local.md` - instalacao local
+- `docs/08-deploy-azure-hardening.md` - deploy Azure e hardening
+- `docs/09-checklist-seguranca-carga.md` - checklist de seguranca e carga
+- `docs/adr/` - decisoes arquiteturais (ADR-0001..0006)
+
+## Licenca
+
+MIT - Copyright (c) 2026 Leandro Costa. Ver [LICENSE](LICENSE).

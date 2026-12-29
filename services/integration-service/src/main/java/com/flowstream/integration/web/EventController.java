@@ -17,10 +17,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Ingestao assincrona: sempre responde 202 Accepted (o processamento ocorre
- * via Kafka). Exige header Idempotency-Key por contrato.
- */
 @RestController
 @RequestMapping("/api/v1")
 @Validated

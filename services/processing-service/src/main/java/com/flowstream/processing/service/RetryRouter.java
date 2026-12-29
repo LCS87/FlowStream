@@ -10,11 +10,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/**
- * Politica de retry escalonado: falha transitória publica em
- * retry.1m (1a tentativa) e retry.5m (2a); a partir da 3a vai para a DLQ,
- * com a mensagem persistida para consulta e reprocessamento auditado.
- */
 @Service
 public class RetryRouter {
 

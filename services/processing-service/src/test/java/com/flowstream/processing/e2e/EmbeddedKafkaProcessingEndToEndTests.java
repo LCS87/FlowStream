@@ -24,13 +24,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 
-/**
- * Fase 4 (verificacao padrao, sem Docker): consumers do topico raw com broker
- * Kafka real em JVM processam o envelope canonico, publicam em
- * flowstream.events.processed e NAO duplicam efeitos em reenvio (at-least-once
- * + idempotencia); envelope invalido gera inconsistency + DLQ persistida
- * para replay.
- */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:phase4embedded;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.driver-class-name=org.h2.Driver",
@@ -96,15 +89,11 @@ class EmbeddedKafkaProcessingEndToEndTests {
 
             Awaitility.await().atMost(Duration.ofSeconds(30)).until(() ->
                     processedEventRepository.findByOrganizationIdAndEventId(ORG, "event-e2e").isPresent());
-
-            // Reentrega (at-least-once): mesmo envelope nao duplica efeito.
             kafkaTemplate.send(rawRecord(envelopeJson, ORG)).get();
             for (int sample = 0; sample < 6; sample++) {
                 Thread.sleep(500);
                 assertThat(processedEventRepository.count()).isEqualTo(1);
             }
-
-            // Envelope permanente invalido (sem eventId): inconsistency + DLQ.
             String invalid = mapper.writeValueAsString(Map.of(
                     "eventType", "ORDER_CREATED",
                     "organizationId", ORG,

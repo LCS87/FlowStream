@@ -20,12 +20,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Integracoes: leitura para qualquer papel autenticado; criacao exige
- * ADMIN/INTEGRATION_MANAGER; mudanca de status exige ADMIN/OPERATOR.
- * O endpoint /integrations/{id}/sync pertence ao integration-service
- * (rota especifica no Gateway).
- */
 @RestController
 @RequestMapping("/api/v1/integrations")
 public class IntegrationController {

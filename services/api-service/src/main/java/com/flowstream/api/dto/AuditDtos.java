@@ -3,7 +3,6 @@ package com.flowstream.api.dto;
 import com.flowstream.api.domain.AuditLogEntity;
 import java.time.Instant;
 
-/** Contratos REST da trilha de auditoria. */
 public final class AuditDtos {
 
     private AuditDtos() {

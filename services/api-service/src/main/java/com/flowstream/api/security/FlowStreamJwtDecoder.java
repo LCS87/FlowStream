@@ -12,11 +12,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 
-/**
- * Decodificador JWT do api-service (mesma chave e contrato de claims do
- * Gateway). Valida assinatura HMAC (HS256/384/512) com o segredo compartilhado
- * via variavel de ambiente e rejeita tokens expirados/nao assinados.
- */
 public class FlowStreamJwtDecoder implements JwtDecoder {
 
     private final String hmacSecret;
@@ -73,7 +68,6 @@ public class FlowStreamJwtDecoder implements JwtDecoder {
                 .expiresAt(expiresAt)
                 .subject(claimsSet.getSubject());
         claimsSet.getClaims().forEach((name, value) -> {
-            // timestamps (Date) sao tratados por issuedAt/expiresAt/notBefore
             if (!(value instanceof java.util.Date)) {
                 builder.claim(name, value);
             }

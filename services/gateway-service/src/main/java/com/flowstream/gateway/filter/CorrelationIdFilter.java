@@ -10,11 +10,6 @@ import org.springframework.web.server.ServerWebExchange;
 
 import reactor.core.publisher.Mono;
 
-/**
- * Garante que toda request receba um {@code X-Correlation-Id}; o valor e
- * propagado ao servico de destino e retornado ao cliente, amarrando logs e
- * traces de ponta a ponta.
- */
 @Component
 public class CorrelationIdFilter implements GlobalFilter, Ordered {
 

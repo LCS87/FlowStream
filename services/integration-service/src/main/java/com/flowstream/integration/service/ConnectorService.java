@@ -19,12 +19,6 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Conectores externos com Resilience4j: Retry para falhas transitórias e
- * Circuit Breaker por conector (janela deslizante). Quando o breaker abre,
- * o conector e marcado DEGRADED e um alerta e gravado no outbox para o
- * topico flowstream.alerts (consumido pelo notification-service na Fase 5).
- */
 @Service
 public class ConnectorService {
 

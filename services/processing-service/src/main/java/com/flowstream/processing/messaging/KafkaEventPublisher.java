@@ -5,7 +5,6 @@ import org.apache.kafka.clients.producer.ProducerRecord;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
-/** Publicacao centralizada com headers de contrato (org/evento/retry). */
 @Component
 public class KafkaEventPublisher {
 

@@ -11,7 +11,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 
-/** Decodificador JWT (mesma chave/contrato do restante da plataforma). */
 public class FlowStreamJwtDecoder implements JwtDecoder {
 
     private final String hmacSecret;

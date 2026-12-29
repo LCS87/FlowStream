@@ -14,11 +14,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
-/**
- * Seguranca reativa do Gateway: autenticacao JWT obrigatoria em todas as
- * rotas de API; somente health probes do Actuator sao publicas.
- * CORS e controlado por allowlist (CORS_ALLOWED_ORIGINS).
- */
 @Configuration
 @EnableWebFluxSecurity
 public class SecurityConfig {

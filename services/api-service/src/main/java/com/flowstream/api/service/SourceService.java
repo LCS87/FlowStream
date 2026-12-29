@@ -9,7 +9,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Casos de uso de fontes de dados, sempre no tenant do principal. */
 @Service
 public class SourceService {
 

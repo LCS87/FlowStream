@@ -7,7 +7,6 @@ import com.flowstream.api.repository.SourceRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** KPIs agregados por organizacao (base para o painel da Fase 5). */
 @Service
 public class DashboardService {
 

@@ -6,7 +6,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
-/** Evento canonico processado; unique (organization_id, idempotency_key). */
 @Entity
 @Table(name = "processed_events", schema = "processing")
 public class ProcessedEventEntity {
