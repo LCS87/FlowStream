@@ -1,6 +1,6 @@
 # FlowStream — Planejamento do Projeto
 
-> **Status:** Fase 6 concluída (Kubernetes: manifests Kustomize base com Deployments/Services/ConfigMap/Secret, probes liveness/readiness, HPA, frontend+infra, guia kind/k3d; kubectl kustomize validado); próxima: Fase 7 (Azure/hardening)  
+> **Status:** Fase 7 concluída (blueprint Azure: Bicep AKS/ACR/Key Vault/PostgreSQL/Redis + overlay K8s Azure + CD manual GitHub Actions; hardening: CORS allowlist + security headers no gateway; carga k6 + checklist segurança/benchmark). Roadmap 0–7 entregue.
 > **Data base:** 2026-12-27  
 > **Nome:** FlowStream — Plataforma de Integração e Processamento de Eventos
 

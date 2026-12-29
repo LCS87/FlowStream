@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flowstream-config
+  namespace: flowstream
+data:
+  # Substituir pelos endpoints gerenciados no Azure
+  POSTGRES_HOST: "<postgres-flexible-server-fqdn>"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "flowstream"
+  POSTGRES_USER: "flowstream"
+  REDIS_HOST: "<redis-name>.redis.cache.windows.net"
+  REDIS_PORT: "6380"
+  KAFKA_BOOTSTRAP_SERVERS: "<eventhubs-namespace>.servicebus.windows.net:9093"
+  JWT_ISSUER_URI: "https://login.microsoftonline.com/<tenant-id>/v2.0"
+  LOG_LEVEL: "INFO"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"

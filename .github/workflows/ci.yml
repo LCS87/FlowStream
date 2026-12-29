@@ -26,6 +26,8 @@ jobs:
           test -f docs/05-estrategia-testes.md
           test -f docs/06-roadmap.md
           test -f docs/07-instalacao-local.md
+          test -f docs/08-deploy-azure-hardening.md
+          test -f docs/09-checklist-seguranca-carga.md
 
   backend-build-test:
     name: Backend (Java 21 - gateway + api)

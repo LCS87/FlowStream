@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - ingress.yaml
+
+# Ajuste <ACR_LOGIN_SERVER> e <TAG> no deploy (ou via kustomize edit set image)
+images:
+  - name: flowstream/gateway-service
+    newName: <ACR_LOGIN_SERVER>/flowstream/gateway-service
+    newTag: <TAG>
+  - name: flowstream/api-service
+    newName: <ACR_LOGIN_SERVER>/flowstream/api-service
+    newTag: <TAG>
+  - name: flowstream/integration-service
+    newName: <ACR_LOGIN_SERVER>/flowstream/integration-service
+    newTag: <TAG>
+  - name: flowstream/processing-service
+    newName: <ACR_LOGIN_SERVER>/flowstream/processing-service
+    newTag: <TAG>
+  - name: flowstream/notification-service
+    newName: <ACR_LOGIN_SERVER>/flowstream/notification-service
+    newTag: <TAG>
+  - name: flowstream/frontend
+    newName: <ACR_LOGIN_SERVER>/flowstream/frontend
+    newTag: <TAG>
+
+patches:
+  - path: patch-configmap.yaml
+  # Para hardening por container (securityContext allowPrivilegeEscalation/drop ALL),
+  # aplique patches por Deployment conforme o nome do container. Ver docs/08.

@@ -4,7 +4,7 @@
 
 Recebe eventos e lotes de múltiplos sistemas, valida e transforma informações, identifica inconsistências, garante entrega confiável e expõe observabilidade completa de ponta a ponta.
 
-> **Status do projeto:** **Fase 6 concluída** — stack completa de aplicação (gateway, api, integration, processing, notification, frontend) + manifests Kubernetes (Kustomize) com Deployments/Services/ConfigMap/Secret, probes liveness/readiness, HPA e instruções para cluster local (kind/k3d). Próxima fase: Azure/hardening (7). Veja o [roadmap](docs/06-roadmap.md).
+> **Status do projeto:** **Fase 7 concluída (blueprint + hardening)** — stack completa (Fases 0–6) + blueprint de deploy Azure (Bicep/AKS/ACR/Key Vault/PostgreSQL/Redis), overlay K8s Azure, workflow CD manual (GitHub Actions), hardening de borda (CORS allowlist + security headers no gateway), script de carga k6 e checklist de segurança/benchmark. Veja o [roadmap](docs/06-roadmap.md).
 
 ---
 
@@ -137,7 +137,7 @@ FlowStream/
 2. Suba a infraestrutura: `docker compose up -d` (PostgreSQL, MongoDB, Redis, Kafka KRaft, OTel Collector, Prometheus, Grafana).
 3. Verifique: Grafana em `http://localhost:3000`, Prometheus em `http://localhost:9090`.
 
-### Serviços implementados (Fases 2–6)
+### Serviços implementados (Fases 2–7)
 
 - **Build e testes (Java 21 + Maven):** mvn verify na raiz (compila gateway, api-service, integration-service, processing-service e notification-service; roda testes unitários, MockMvc e E2E com Kafka embarcado).
 - **Executar api-service local:** mvn -pl services/api-service spring-boot:run (porta 8081; espera PostgreSQL ativo e JWT_SECRET).
@@ -156,6 +156,16 @@ Guia completo: [docs/07-instalacao-local.md](docs/07-instalacao-local.md).
 ## ☸️ Kubernetes (Fase 6)
 
 Manifests em infra/k8s/base (Kustomize), validados com kubectl kustomize. Guia completo (kind/k3d, build/load de imagens, apply, port-forward): [infra/k8s/README.md](infra/k8s/README.md).
+
+---
+
+## ☁️ Azure & Hardening (Fase 7)
+
+- Blueprint de deploy: [docs/08-deploy-azure-hardening.md](docs/08-deploy-azure-hardening.md) (AKS/ACR/Key Vault/PostgreSQL/Redis/Observabilidade) + IaC base em infra/azure/ (Bicep).
+- Overlay K8s Azure: infra/k8s/overlays/azure (imagens ACR/tag, config gerenciada, ingress).
+- CD manual: .github/workflows/cd-azure.yml (build/push ACR + deploy AKS via OIDC).
+- Carga (k6): load-tests/k6/ingest-and-query.js (guia em load-tests/README.md).
+- Checklist segurança/benchmark: [docs/09-checklist-seguranca-carga.md](docs/09-checklist-seguranca-carga.md).
 
 ---
 

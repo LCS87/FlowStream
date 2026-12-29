@@ -1,0 +1,79 @@
+name: CD (Azure AKS) - manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Tag das imagens (default: SHA curto)"
+        required: false
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: ${{ secrets.ACR_NAME }}
+  AKS_RESOURCE_GROUP: ${{ secrets.AKS_RESOURCE_GROUP }}
+  AKS_CLUSTER_NAME: ${{ secrets.AKS_CLUSTER_NAME }}
+
+jobs:
+  build-push-deploy:
+    name: Build, push to ACR and deploy to AKS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolve tag
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Login to ACR
+        run: az acr login -n "$ACR_NAME"
+
+      - name: Build and push images
+        shell: bash
+        run: |
+          ACR="${ACR_NAME}.azurecr.io"
+          TAG="${{ steps.meta.outputs.tag }}"
+          docker build -f services/gateway-service/Dockerfile -t $ACR/flowstream/gateway-service:$TAG .
+          docker build -f services/api-service/Dockerfile -t $ACR/flowstream/api-service:$TAG .
+          docker build -f services/integration-service/Dockerfile -t $ACR/flowstream/integration-service:$TAG .
+          docker build -f services/processing-service/Dockerfile -t $ACR/flowstream/processing-service:$TAG .
+          docker build -f services/notification-service/Dockerfile -t $ACR/flowstream/notification-service:$TAG .
+          docker build -f frontend/Dockerfile -t $ACR/flowstream/frontend:$TAG ./frontend
+          docker push $ACR/flowstream/gateway-service:$TAG
+          docker push $ACR/flowstream/api-service:$TAG
+          docker push $ACR/flowstream/integration-service:$TAG
+          docker push $ACR/flowstream/processing-service:$TAG
+          docker push $ACR/flowstream/notification-service:$TAG
+          docker push $ACR/flowstream/frontend:$TAG
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.AKS_RESOURCE_GROUP }}
+          cluster-name: ${{ env.AKS_CLUSTER_NAME }}
+
+      - name: Deploy overlay
+        shell: bash
+        run: |
+          cd infra/k8s/overlays/azure
+          kubectl kustomize . > /tmp/manifests.yaml
+          # Substitui placeholders de imagem/tag antes de aplicar
+          sed -i "s|<ACR_LOGIN_SERVER>|${ACR_NAME}.azurecr.io|g" /tmp/manifests.yaml
+          sed -i "s|<TAG>|${{ steps.meta.outputs.tag }}|g" /tmp/manifests.yaml
+          kubectl apply -f /tmp/manifests.yaml
+          kubectl -n flowstream rollout status deploy/gateway-service --timeout=180s || true
+          kubectl -n flowstream get pods
