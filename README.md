@@ -4,9 +4,8 @@
 
 Recebe eventos e lotes de múltiplos sistemas, valida e transforma informações, identifica inconsistências, garante entrega confiável e expõe observabilidade completa de ponta a ponta.
 
-> **Status do projeto:** **Fase 4 concluída** — gateway, api-service, integration-service e processing-service implementados. O processing consome lowstream.events.raw (consumer group), aplica idempotência (Redis fast-path + restrição única em PostgreSQL), valida/transforma eventos, publica processed/DLQ, roteia retry (
-etry.1m/
-etry.5m), persiste inconsistências e suporta replay auditado da DLQ. Também inclui importação de lotes CSV/JSON com relatório por execução (lidos/processados/inconsistentes/pulados). Verificado por testes unitários, MockMvc e E2E com Kafka embarcado. Próxima fase: notification-service + frontend React/TS. Veja o [roadmap](docs/06-roadmap.md).
+> **Status do projeto:** **Fase 5 concluída** — gateway, api-service, integration-service, processing-service e 
+otification-service implementados, além do frontend React/TS (painel). O notification-service consome lowstream.events.dlq e lowstream.alerts, deduplica/persiste notificações e faz dispatch de webhooks por organização. O frontend (Vite + React + TS) cobre login por JWT, dashboard, integrações/fontes, lotes, DLQ/inconsistências (replay) e notificações. Próximas fases: Kubernetes (6) e Azure/hardening (7). Veja o [roadmap](docs/06-roadmap.md).
 
 ---
 
@@ -139,18 +138,17 @@ FlowStream/
 2. Suba a infraestrutura: `docker compose up -d` (PostgreSQL, MongoDB, Redis, Kafka KRaft, OTel Collector, Prometheus, Grafana).
 3. Verifique: Grafana em `http://localhost:3000`, Prometheus em `http://localhost:9090`.
 
-### Serviços implementados (Fases 2–4)
+### Serviços implementados (Fases 2–5)
 
-- **Build e testes (Java 21 + Maven):** mvn verify na raiz (compila gateway, api-service, integration-service e processing-service; roda testes unitários, MockMvc e E2E com Kafka embarcado).
+- **Build e testes (Java 21 + Maven):** mvn verify na raiz (compila gateway, api-service, integration-service, processing-service e notification-service; roda testes unitários, MockMvc e E2E com Kafka embarcado).
 - **Executar api-service local:** mvn -pl services/api-service spring-boot:run (porta 8081; espera PostgreSQL ativo e JWT_SECRET).
 - **Executar gateway local:** mvn -pl services/gateway-service spring-boot:run (porta 8080; espera Redis ativo e a mesma JWT_SECRET).
 - **Executar integration-service local:** mvn -pl services/integration-service spring-boot:run (porta 8082; espera PostgreSQL e Kafka ativos).
 - **Executar processing-service local:** mvn -pl services/processing-service spring-boot:run (porta 8083; espera PostgreSQL, Kafka e Redis ativos).
-- **Imagens Docker:** docker compose build api-service gateway-service integration-service processing-service e docker compose up -d sobem a pilha.
-- **Rotas publicadas pela borda:** /api/v1/sources, /api/v1/integrations (CRUD/status no api-service; POST /{id}/sync no integration-service), POST /api/v1/events (ingestão 202), /api/v1/events/{eventId} (status), /api/v1/inconsistencies, /api/v1/dlq (listagem/replay), /api/v1/batches (importação CSV/JSON), /api/v1/dashboards/overview, /api/v1/audit-logs (ADMIN).
-
-Os demais serviços (
-otification-service) e o frontend React entram na Fase 5.
+- **Executar notification-service local:** mvn -pl services/notification-service spring-boot:run (porta 8084; espera PostgreSQL e Kafka ativos).
+- **Frontend (React + TS):** cd frontend && npm install && npm run dev (porta 5173; configure VITE_API_BASE_URL=http://localhost:8080).
+- **Imagens Docker:** docker compose build api-service gateway-service integration-service processing-service notification-service e docker compose up -d sobem a pilha.
+- **Rotas publicadas pela borda:** /api/v1/sources, /api/v1/integrations (CRUD/status; POST /{id}/sync), POST /api/v1/events (ingestão 202), /api/v1/events/{eventId}, /api/v1/inconsistencies, /api/v1/dlq (+replay), /api/v1/batches (CSV/JSON), /api/v1/notifications, /api/v1/notification-channels, /api/v1/dashboards/overview, /api/v1/audit-logs (ADMIN).
 
 Guia completo: [docs/07-instalacao-local.md](docs/07-instalacao-local.md).
 

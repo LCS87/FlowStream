@@ -17,6 +17,7 @@
     <module>services/api-service</module>
     <module>services/integration-service</module>
     <module>services/processing-service</module>
+    <module>services/notification-service</module>
   </modules>
 
   <properties>

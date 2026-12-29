@@ -1,9 +1,20 @@
 # notification-service
 
-Serviço de notificações do FlowStream.
+Serviço de notificações do FlowStream (Fase 5).
 
-**Responsabilidades (planejado):** consumo de eventos de falha/DLQ/alertas, disparo de webhooks/notificações, deduplicação.
+**Responsabilidades:** consome lowstream.events.dlq e lowstream.alerts, deduplica por (organization_id,dedupe_key), persiste notificações e faz dispatch de webhooks ativos por organização.
 
-- Porta local: `8084`
-- Dono dos dados: PostgreSQL (schema `notification`), Redis
-- Fase: 5 (ver [../../docs/06-roadmap.md](../../docs/06-roadmap.md))
+- Porta local: 8084
+- Dono dos dados: PostgreSQL (schema 
+otification)
+
+## Endpoints
+- GET /api/v1/notifications — lista notificações da organização (paginado)
+- POST /api/v1/notification-channels — cadastra canal webhook (ADMIN/INTEGRATION_MANAGER)
+- GET /api/v1/notification-channels — lista canais
+
+## Execução
+`ash
+mvn -pl services/notification-service spring-boot:run
+`
+Requer PostgreSQL, Kafka e JWT_SECRET.

@@ -1,0 +1,29 @@
+:root { font-family: Inter, system-ui, Arial, sans-serif; color: #1f2937; background: #f6f8fb; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #0f5bd6; text-decoration: none; }
+.layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+aside { background: #0f172a; color: #e5e7eb; padding: 20px; }
+aside h1 { margin: 0 0 8px; font-size: 22px; color: #fff; }
+aside .muted { color: #94a3b8; font-size: 12px; margin-bottom: 20px; }
+aside nav a { display: block; padding: 10px 12px; border-radius: 8px; color: #cbd5e1; margin-bottom: 4px; }
+aside nav a.active { background: #1e293b; color: #fff; }
+main { padding: 28px; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.kpi { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
+.kpi .label { color: #6b7280; font-size: 12px; }
+.kpi .value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef2f7; font-size: 14px; }
+input, select, textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; margin-top: 4px; }
+label { display: block; margin-bottom: 10px; font-size: 14px; }
+button { background: #0f5bd6; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
+button.secondary { background: #475569; }
+.row { display: flex; gap: 8px; align-items: center; }
+.error { color: #b91c1c; margin-top: 8px; }
+.ok { color: #166534; margin-top: 8px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #e5e7eb; font-size: 12px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.login { max-width: 720px; margin: 60px auto; padding: 0 16px; }
+pre { white-space: pre-wrap; word-break: break-word; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e5e7eb; }

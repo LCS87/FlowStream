@@ -1,6 +1,6 @@
 # FlowStream — Planejamento do Projeto
 
-> **Status:** Fase 4 concluída (processing-service: consumers Kafka, idempotência Redis+PostgreSQL, retry/DLQ/replay, importação de lotes CSV/JSON com relatório); próxima: Fase 5 (notification-service + frontend React/TS)  
+> **Status:** Fase 5 concluída (notification-service: consumo DLQ/alerts, dedupe/persistência, webhooks; frontend React+TS: painel com login JWT, dashboard, integrações, lotes, DLQ/inconsistências, notificações); próximas: Fases 6-7 (K8s/Azure/hardening)  
 > **Data base:** 2026-12-27  
 > **Nome:** FlowStream — Plataforma de Integração e Processamento de Eventos
 
