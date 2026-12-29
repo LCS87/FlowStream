@@ -1,6 +1,6 @@
 # FlowStream — Planejamento do Projeto
 
-> **Status:** Fase 5 concluída (notification-service: consumo DLQ/alerts, dedupe/persistência, webhooks; frontend React+TS: painel com login JWT, dashboard, integrações, lotes, DLQ/inconsistências, notificações); próximas: Fases 6-7 (K8s/Azure/hardening)  
+> **Status:** Fase 6 concluída (Kubernetes: manifests Kustomize base com Deployments/Services/ConfigMap/Secret, probes liveness/readiness, HPA, frontend+infra, guia kind/k3d; kubectl kustomize validado); próxima: Fase 7 (Azure/hardening)  
 > **Data base:** 2026-12-27  
 > **Nome:** FlowStream — Plataforma de Integração e Processamento de Eventos
 

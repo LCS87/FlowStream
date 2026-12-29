@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flowstream-config
+  namespace: flowstream
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: flowstream
+  POSTGRES_USER: flowstream
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  JWT_ISSUER_URI: http://keycloak:8180/realms/flowstream
+  API_SERVICE_URI: http://api-service:8081
+  INTEGRATION_SERVICE_URI: http://integration-service:8082
+  PROCESSING_SERVICE_URI: http://processing-service:8083
+  NOTIFICATION_SERVICE_URI: http://notification-service:8084
+  LOG_LEVEL: INFO
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317

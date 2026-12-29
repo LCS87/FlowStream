@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: integration-service
+  namespace: flowstream
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: integration-service }
+  template:
+    metadata:
+      labels: { app: integration-service }
+    spec:
+      containers:
+        - name: integration-service
+          image: flowstream/integration-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8082
+          envFrom:
+            - configMapRef:
+                name: flowstream-config
+            - secretRef:
+                name: flowstream-secrets
+          env:
+            - name: OUTBOX_RELAY_ENABLED
+              value: "true"
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8082 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8082 }
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          resources:
+            requests: { cpu: "100m", memory: "256Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: integration-service
+  namespace: flowstream
+spec:
+  selector: { app: integration-service }
+  ports:
+    - port: 8082
+      targetPort: 8082

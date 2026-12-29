@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-service
+  namespace: flowstream
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: api-service }
+  template:
+    metadata:
+      labels: { app: api-service }
+    spec:
+      containers:
+        - name: api-service
+          image: flowstream/api-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: flowstream-config
+            - secretRef:
+                name: flowstream-secrets
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8081 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8081 }
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          resources:
+            requests: { cpu: "100m", memory: "256Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-service
+  namespace: flowstream
+spec:
+  selector: { app: api-service }
+  ports:
+    - port: 8081
+      targetPort: 8081

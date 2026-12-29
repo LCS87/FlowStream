@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: flowstream
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - infra/postgres.yaml
+  - infra/mongo.yaml
+  - infra/redis.yaml
+  - infra/kafka.yaml
+  - apps/api-service.yaml
+  - apps/integration-service.yaml
+  - apps/processing-service.yaml
+  - apps/notification-service.yaml
+  - apps/gateway-service.yaml
+  - apps/frontend.yaml
+  - apps/hpa.yaml
